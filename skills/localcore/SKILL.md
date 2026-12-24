@@ -22,3 +22,25 @@ Save durable decisions and useful evidence in the course of normal work when per
 - LocalCore CLI writes snapshot immediately. Native Markdown is scanned at supported hooks and LC backup. On failure, preserve the user's work, identify what did not persist and avoid claiming success.
 
 For migration, use localcore-migrate. LC export ID emits project-only Markdown. LC handoff ID --to claude (or codex, chatgpt) includes shared context too. Check for private information before sharing.
+
+## LocalCut editorial memory has priority during editing
+
+When a user compares versions, dislikes a detail, changes a constraint or explains
+why a cut feels wrong, preserve the tradeoff while that context is available.
+Use LC edit ID to read editorial direction before suggesting a cut. Check the
+live cut, shot and review state. Never replace, approve or reject a draft via memory.
+
+Use LC style ID TOPIC--SLUG TITLE --level explicit --intent WHY --action EDIT
+--limit BOUNDARY --source LOCATOR. Pass each field as one shell argument.
+Topics include dialogue, point-of-view, titles, opening, rhythm, ending,
+image and direction. Reuse the same key to correct a rule. Prefer a narrow
+scope, including the exact scene in the title or boundary. Use --scope domain
+only for user-stated cross-film goals or a repeated pattern marked --level trial.
+An explicit intent can have a proposed edit. Never present that edit as approved.
+
+Capture what must survive a change, what may change and how to compare versions.
+For a disliked shot with a wanted line, consider preserving audio and timing while
+changing coverage. Never infer a permanent framing preference from one shot.
+Keep questions and example styles open. Review unprocessed editorial signals in
+LC history ID when authorized. Skip the live thread. Only mark covered after
+inspecting the actual feedback. Reconcile obsolete briefs using --replace.

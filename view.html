@@ -21,6 +21,8 @@ footer{margin-top:28px}.muted{color:#56736b}b.pending{background:#fcf0db;color:#
 #metrics{display:grid;grid-template-columns:repeat(4,1fr);position:relative;gap:14px}#metrics strong{font-size:31px;font-weight:550;display:block;letter-spacing:-1px;line-height:1.2}
 #metrics small{color:#d5ebdf}#range{color:#b6d7cb;border-top:1px solid #ffffff24;margin-top:15px;padding-top:12px;font-size:12px;position:relative}
 @media(max-width:560px){#metrics{grid-template-columns:repeat(2,1fr)}#backup{padding:20px}nav{gap:5px}button{padding:7px 12px}}
+.action{padding:10px 14px;background:#f1f6f2;border-left:3px solid #4c8873;border-radius:2px 9px 9px 2px;margin:10px 0}
+.row strong{font-size:18px;letter-spacing:-.3px}section small{display:block;margin-top:8px}#backup[hidden]{display:none}
 </style>
 <main><header><i>◇</i><strong>LocalCore</strong><small id="time"></small></header>
 <h1>我的上下文</h1><p class="muted" id="stats"></p>
@@ -31,7 +33,7 @@ footer{margin-top:28px}.muted{color:#56736b}b.pending{background:#fcf0db;color:#
 <script>
 const {projects,generated,summary:report}=JSON.parse(document.querySelector('#data').textContent)
 const list=document.querySelector('#list'),search=document.querySelector('input')
-const labels={decision:'决定',brief:'方向',experiment:'实验',observation:'观察',pending:'未采用',outcome:'结果',project:'项目',personal:'个人',domain:'领域',current:'已整理',partial:'部分读取',unavailable:'未连接'}
+const labels={style:'剪辑取舍',decision:'决定',brief:'方向',experiment:'实验',observation:'观察',pending:'未采用',outcome:'结果',project:'项目',personal:'个人',domain:'领域',current:'已整理',partial:'部分读取',unavailable:'未连接'}
 function add(parent,tag,text='',cls=''){const el=document.createElement(tag);el.textContent=text;el.className=cls;parent.append(el);return el}
 document.querySelector('#time').textContent='本机快照  ·  '+generated
 document.querySelector('#stats').textContent=projects.filter(p=>p.scope==='project').length+' 个项目　 /　 '+projects.reduce((n,p)=>n+p.notes.length,0)+' 条记录'
@@ -39,29 +41,43 @@ for(const [name,value] of [['快照中的文件',report.saved],['其中原生文
  const cell=add(document.querySelector('#metrics'),'div');add(cell,'strong',value);add(cell,'small',name)
 }
 document.querySelector('#range').textContent='会话文件清点　Codex '+(report.sessions.codex??'—')+'　 /　Claude '+(report.sessions.claude??'—')+'　 ·　仅统计文件，历史整理进度见各项目。'
-let filter=''
-for(const [id,label] of [['','全部'],['project','项目'],['domain','领域'],['personal','个人']]){
+let filter=projects.some(p=>p.notes.some(n=>n.kind==='style'))?'style':''
+const heading=document.querySelector('h1')
+for(const [id,label] of [['style','剪辑方向'],['','全部'],['project','项目'],['domain','领域'],['personal','个人']]){
  const b=document.createElement('button');b.textContent=label;search.before(b);b.setAttribute('aria-pressed',id===filter)
  b.onclick=()=>{filter=id;document.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}
 }
 function render(){
  list.replaceChildren()
+ heading.textContent=filter==='style'?'剪辑方向':'我的上下文'
+ document.querySelector('#backup').hidden=filter==='style'
+ document.querySelector('#stats').textContent=filter==='style'?'LocalCut　 /　按场景查看创作意图、剪法和适用范围':projects.filter(p=>p.scope==='project').length+' 个项目　 /　 '+projects.reduce((n,p)=>n+p.notes.length,0)+' 条记录'
  const q=search.value.trim().toLowerCase()
  for(const p of projects){
-  if(filter&&filter!==p.scope)continue
-  const notes=p.notes.filter(n=>[p.name,n.text,n.source,n.date,labels[n.kind]].join(' ').toLowerCase().includes(q))
-  if(q&&!notes.length)continue
+  if(filter&&filter!=='style'&&filter!==p.scope)continue
+  const notes=p.notes.filter(n=>filter!=='style'||n.kind==='style').filter(n=>[p.name,n.text,n.source,n.date,labels[n.kind]].join(' ').toLowerCase().includes(q))
+  if((q||filter==='style')&&!notes.length)continue
   const card=add(list,'article'),head=add(card,'div','','row')
-  add(head,'h2',p.name);add(head,'b',labels[p.scope]);add(head,'small',notes.length+' 条')
+  add(head,'h2',p.name==='filmmaking'?'跨片参考':p.name);add(head,'b',labels[p.scope]);add(head,'small',notes.length+' 条')
   if(p.cut&&typeof p.cut==='object')add(card,'small','LocalCut  /  '+p.cut.snapshot_cut+' · '+p.cut.shots_at_sync+' 个镜头'+(p.cut.refresh_cut?' · 快照待刷新':''))
-  if(p.scope==='project'){
+  if(p.active?.cut) add(card,'p',p.active.cut+' · #'+p.active.shot+'  '+p.active.label+(p.active.review_pending?'　待审修改':''),'muted')
+  if(p.reminders)add(card,'small',p.reminders+' 个会话有剪辑反馈线索，尚未复核')
+  if(p.scope==='project'&&filter!=='style'){
    const d=add(card,'details'),sources=Object.entries(p.history)
    add(d,'summary',sources.map(([k,v])=>k+' · '+labels[v.status]).join('　')||'尚未记录历史读取范围')
    for(const [k,v] of sources)add(d,'p',k+'  /  '+v.date+'　'+v.detail)
   }
   for(const n of notes){
    const s=add(card,'section'),r=add(s,'div','','row')
-   add(r,'b',labels[n.kind],n.kind);add(r,'small',n.date);add(s,'p',n.text)
+   const fields=n.text.split(' ｜ ')
+   if(n.kind==='style'&&fields.length===6){
+    const [key,level,title,intent,action,limit]=fields
+    add(r,'b',level==='explicit'?'明确意图':'待验证',level==='explicit'?'':'pending')
+    add(r,'strong',title)
+    add(s,'p',intent)
+    add(s,'p','剪法　'+action,'action')
+    add(s,'p','边界　'+limit,'muted')
+   }else{add(r,'b',labels[n.kind],n.kind);add(r,'small',n.date);add(s,'p',n.text)}
    if(n.source)add(s,'small','来源　'+n.source)
   }
  }

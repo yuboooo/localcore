@@ -72,3 +72,8 @@ client history tool. Exclude the active session. After reviewing a complete thre
 and persisting its useful decisions, run LC history ID --covered THREAD_UUID.
 A changed session becomes eligible again. Never mark an inaccessible session covered.
 Avoid repeated retries when the client lacks a history connector.
+
+For editing threads, prioritize the editorial pointers in LC history ID.
+These contain topics only. Read the user's original comparisons and corrections.
+Use the localcore skill's style command to preserve intent, an edit to try,
+the limits and the evidence. Skip unconfirmed inferences and unrelated details.

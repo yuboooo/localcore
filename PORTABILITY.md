@@ -83,3 +83,28 @@ Adopt fills missing categories in a same-ID project. It leaves existing categori
 and agent instructions untouched. Use the migration skill to reconcile existing
 notes or adapt staged personal, domain and skill documents. Do not import previous
 permissions. A project registration is local to each machine.
+
+## Editing direction
+
+LocalCut projects and projects linked with `localcore domain ID filmmaking`
+get a separate editing brief. `localcore edit ID` lists the current shot when
+available, the intended result, a possible edit, where it applies and its source.
+Use the same key to update a decision. Scope defaults to this project.
+
+```sh
+localcore style film dialogue--arrival "Keep the exchange" \
+  --level explicit --intent "Preserve the timing of the reply" \
+  --action "Try a cutaway over the first line" --limit "Arrival scene only" \
+  --source "Rough cut review, shot 8"
+```
+
+Use --level trial for an interpretation or an untested preference. Only use
+--scope domain for guidance that should be available in other filmmaking
+projects. An explicit intention is not an approval of the proposed edit.
+Project export includes only project direction. Handoff includes shared direction.
+
+On relevant prompts, a topic match can prompt the editor to record a tradeoff.
+For UUID-shaped session IDs the hook also keeps a private project pointer with
+topic names and date. No prompt text is stored. History review still depends
+on the client exposing the original conversation. An inbox pointer does not
+prove a preference. LocalCore never approves or changes a LocalCut timeline.
