@@ -11,7 +11,7 @@ manifest = root / "install.json"
 agents = [(Path(os.environ.get("CODEX_HOME", home / ".codex")), "hooks.json"),
           (Path(os.environ.get("CLAUDE_CONFIG_DIR", home / ".claude")), "settings.json")]
 cmd = shlex.join([sys.executable, str(cli), "hook"])
-files = {cli:src/"localcore"}
+files = {cli:src/"localcore", root/"view.html":src/"view.html"}
 for base, _ in agents:
     for skill in (src / "skills").glob("*/SKILL.md"):
         files[base / "skills" / skill.parent.name / "SKILL.md"] = skill
@@ -55,6 +55,7 @@ def install(remove):
             del cfg["hooks"]
         configs[path] = cfg
     if not remove:
+        lc["initialize"]()
         record = {"entry":entry, "files":{str(d):digest(read(s)) for d,s in files.items()}}
         dump(manifest,record)
         for dst, source in files.items():
@@ -69,6 +70,10 @@ def install(remove):
             if dst != cli and dst.parent.exists() and not any(dst.parent.iterdir()):
                 dst.parent.rmdir()
         manifest.unlink()
+    if not remove:
+        lc["inventory"]()
+        lc["snapshot"]()
+        lc["status"]()
     print("Removed integrations, kept notes" if remove else "Installed. Review hook trust in each client.")
 
 

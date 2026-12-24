@@ -22,3 +22,8 @@ change. Keep unrelated hooks intact and test both installation and removal.
 Submit a focused pull request with the reason for the change, checks performed
 and any migration or permission implications. Contributions use the project's
 [GPLv3 license](LICENSE).
+
+For a cross-repository smoke test, set `LOCALCUT_TEST_SOURCE` to an absolute
+LocalCut checkout path and run the isolated suite with its development Python.
+The bridge test uses a disposable home, a synthetic edit and both source CLIs.
+It covers the preference lifecycle without network access or real footage.

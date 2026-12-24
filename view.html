@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>LocalCore · 私人资料</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f8f5;color:#162f2b;font:15px/1.65 system-ui,-apple-system,sans-serif}
+main{max-width:1050px;margin:auto;padding:0 5% 60px}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{height:78px;border-bottom:1px solid #dce4dd}header strong{font-size:20px;letter-spacing:-.6px}
+i{background:#195c47;width:26px;height:26px;display:inline-grid;place-items:center;border-radius:8px;color:white;font-style:normal}
+small,footer{color:#5c746e;font-size:12px}header small{margin-left:auto}h1{font-size:clamp(30px,5vw,44px);letter-spacing:-1px;margin:32px 0 0}
+p{margin:5px 0;overflow-wrap:anywhere}nav{margin:24px 0}button,input{font:inherit;padding:8px 16px;border:1px solid #d9e2da;background:white;border-radius:12px;color:inherit}
+button{cursor:pointer}button[aria-pressed=true]{background:#164f40;color:white;border-color:#164f40}
+input{margin-left:auto;max-width:100%}article{background:white;border-radius:19px;border:1px solid #dce5df;margin:16px 0;padding:20px 26px}
+h2{font-size:22px;margin:0 4px 0 0;letter-spacing:-.5px}h2:first-letter{text-transform:uppercase}
+b{font-weight:550;font-size:12px;display:inline-block;background:#e4f4eb;color:#205e49;padding:3px 9px;border-radius:7px}
+section{border-top:1px solid #ebefea;margin-top:16px;padding-top:16px}details{font-size:13px;color:#4a6660;margin-top:9px;overflow-wrap:anywhere}summary{cursor:pointer}
+footer{margin-top:28px}.muted{color:#56736b}b.pending{background:#fcf0db;color:#825615}
+@media(max-width:650px){input{width:100%}article{padding:18px}header{height:65px}}
+#backup{background:#143c35;color:#eef8ed;border-radius:18px;padding:23px 28px 16px;margin:24px 0;position:relative;overflow:hidden}
+#backup:before{content:"";position:absolute;right:-85px;top:-65px;width:240px;height:240px;background:repeating-radial-gradient(circle,transparent 0 7px,#9cdcbd20 8px 9px);transform:scaleX(1.55);pointer-events:none}
+#metrics{display:grid;grid-template-columns:repeat(4,1fr);position:relative;gap:14px}#metrics strong{font-size:31px;font-weight:550;display:block;letter-spacing:-1px;line-height:1.2}
+#metrics small{color:#d5ebdf}#range{color:#b6d7cb;border-top:1px solid #ffffff24;margin-top:15px;padding-top:12px;font-size:12px;position:relative}
+@media(max-width:560px){#metrics{grid-template-columns:repeat(2,1fr)}#backup{padding:20px}nav{gap:5px}button{padding:7px 12px}}
+.action{padding:10px 14px;background:#f1f6f2;border-left:3px solid #4c8873;border-radius:2px 9px 9px 2px;margin:10px 0}
+.row strong{font-size:18px;letter-spacing:-.3px}section small{display:block;margin-top:8px}#backup[hidden]{display:none}
+</style>
+<main><header><i>◇</i><strong>LocalCore</strong><small id="time"></small></header>
+<h1>我的上下文</h1><p class="muted" id="stats"></p>
+<div id="backup"><div id="metrics"></div><div id="range"></div></div>
+<nav><input type="search" aria-label="搜索记录" placeholder="搜索内容或来源"></nav>
+<div id="list"></div><footer>私人离线快照 · 不联网，不自动更新。运行 localcore view 重新生成。仅包含已保存的摘要，不代表完整聊天记录。</footer></main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const {projects,generated,summary:report}=JSON.parse(document.querySelector('#data').textContent)
+const list=document.querySelector('#list'),search=document.querySelector('input')
+const labels={style:'剪辑取舍',decision:'决定',brief:'方向',experiment:'实验',observation:'观察',pending:'未采用',outcome:'结果',project:'项目',personal:'个人',domain:'领域',current:'已整理',partial:'部分读取',unavailable:'未连接'}
+function add(parent,tag,text='',cls=''){const el=document.createElement(tag);el.textContent=text;el.className=cls;parent.append(el);return el}
+document.querySelector('#time').textContent='本机快照  ·  '+generated
+document.querySelector('#stats').textContent=projects.filter(p=>p.scope==='project').length+' 个项目　 /　 '+projects.reduce((n,p)=>n+p.notes.length,0)+' 条记录'
+for(const [name,value] of [['快照中的文件',report.saved],['其中原生文档',report.native],['本地版本',report.versions],['跳过的文件',report.skipped]]){
+ const cell=add(document.querySelector('#metrics'),'div');add(cell,'strong',value);add(cell,'small',name)
+}
+document.querySelector('#range').textContent='会话文件清点　Codex '+(report.sessions.codex??'—')+'　 /　Claude '+(report.sessions.claude??'—')+'　 ·　仅统计文件，历史整理进度见各项目。'
+let filter=projects.some(p=>p.notes.some(n=>n.kind==='style'))?'style':''
+const heading=document.querySelector('h1')
+for(const [id,label] of [['style','剪辑方向'],['','全部'],['project','项目'],['domain','领域'],['personal','个人']]){
+ const b=document.createElement('button');b.textContent=label;search.before(b);b.setAttribute('aria-pressed',id===filter)
+ b.onclick=()=>{filter=id;document.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}
+}
+function render(){
+ list.replaceChildren()
+ heading.textContent=filter==='style'?'剪辑方向':'我的上下文'
+ document.querySelector('#backup').hidden=filter==='style'
+ document.querySelector('#stats').textContent=filter==='style'?'LocalCut　 /　按场景查看创作意图、剪法和适用范围':projects.filter(p=>p.scope==='project').length+' 个项目　 /　 '+projects.reduce((n,p)=>n+p.notes.length,0)+' 条记录'
+ const q=search.value.trim().toLowerCase()
+ for(const p of projects){
+  if(filter&&filter!=='style'&&filter!==p.scope)continue
+  const notes=p.notes.filter(n=>filter!=='style'||n.kind==='style').filter(n=>[p.name,n.text,n.source,n.date,labels[n.kind]].join(' ').toLowerCase().includes(q))
+  if((q||filter==='style')&&!notes.length)continue
+  const card=add(list,'article'),head=add(card,'div','','row')
+  add(head,'h2',p.name==='filmmaking'?'跨片参考':p.name);add(head,'b',labels[p.scope]);add(head,'small',notes.length+' 条')
+  if(p.cut&&typeof p.cut==='object')add(card,'small','LocalCut  /  '+p.cut.snapshot_cut+' · '+p.cut.shots_at_sync+' 个镜头'+(p.cut.refresh_cut?' · 快照待刷新':''))
+  if(p.active?.cut) add(card,'p',p.active.cut+' · #'+p.active.shot+'  '+p.active.label+(p.active.review_pending?'　待审修改':''),'muted')
+  if(p.reminders)add(card,'small',p.reminders+' 个会话有剪辑反馈线索，尚未复核')
+  if(p.scope==='project'&&filter!=='style'){
+   const d=add(card,'details'),sources=Object.entries(p.history)
+   add(d,'summary',sources.map(([k,v])=>k+' · '+labels[v.status]).join('　')||'尚未记录历史读取范围')
+   for(const [k,v] of sources)add(d,'p',k+'  /  '+v.date+'　'+v.detail)
+  }
+  for(const n of notes){
+   const s=add(card,'section'),r=add(s,'div','','row')
+   const fields=n.text.split(' ｜ ')
+   if(n.kind==='style'&&fields.length===6){
+    const [key,level,title,intent,action,limit]=fields
+    add(r,'b',level==='explicit'?'明确意图':'待验证',level==='explicit'?'':'pending')
+    add(r,'strong',title)
+    add(s,'p',intent)
+    add(s,'p','剪法　'+action,'action')
+    add(s,'p','边界　'+limit,'muted')
+   }else{add(r,'b',labels[n.kind],n.kind);add(r,'small',n.date);add(s,'p',n.text)}
+   if(n.source)add(s,'small','来源　'+n.source)
+  }
+ }
+ if(!list.children.length)add(list,'article',q?'没有匹配的记录。':'这里暂时没有记录。')
+}
+search.oninput=render;render()
+</script></html>

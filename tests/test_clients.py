@@ -18,7 +18,9 @@ class ClientTests(test_loop.Fixture):
                 out = subprocess.check_output(shlex.split(command),input=payload,env=self.env,text=True)
                 result = json.loads(out)["hookSpecificOutput"]
                 self.assertEqual(result["hookEventName"],event)
-                self.assertIn("hold the frame", result["additionalContext"])
+                self.assertNotIn("hold the frame", result["additionalContext"])
+                self.assertIn("projects/film/INDEX.md", result["additionalContext"])
+                self.assertIn("hold the frame", self.runcli("localcore","context","film"))
 
     def test_edited_file_preserved(self):
         path = self.home / ".claude/skills/localcore/SKILL.md"

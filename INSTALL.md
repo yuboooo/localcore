@@ -5,6 +5,11 @@ path. Reinstall if you move the interpreter. Run from the repository root.
 
 ## Before installing
 
+Read [backup scope and privacy limits](PORTABILITY.md). Installation inventories
+session files and saves a first local snapshot. Enabled hooks also check for
+changed native Markdown outside registered folders. Uninstall preserves the
+archive, imported bundles, notes and generated HTML.
+
 Read install.py and localcore. Installation changes both clients even if only
 one is installed. Keep a private backup of any existing client settings.
 Close settings editors while installing. Use the same account and environment
