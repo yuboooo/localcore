@@ -7,6 +7,10 @@ description: Use for scoped history review in registered LocalCore projects, sel
 
 Use ~/.local/bin/localcore as LC. Work in the user's language. Let the user decide what the next conversation should know.
 
+For optional Codex chat continuity see install.py --codex-chat. Keep the
+managed instructions separate from migrated user preferences. Combine verified
+changes into one discreet receipt and retain required migration coverage details.
+
 ## Finding evidence
 
 Start with LC context ID --map. Follow the relevant project index and selected

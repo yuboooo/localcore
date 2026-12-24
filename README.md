@@ -6,7 +6,11 @@
 **Share indexed Markdown memory across Codex and Claude Code.**
 Register a directory once. When you start a session there, LocalCore gives
 the agent a project index and a short progress hint when available. Switch clients and the same notes follow.
-Unregistered directories get no context.
+Hooks stay silent outside registered directories. For new Codex chats,
+[optional chat continuity](INSTALL.md#optional-codex-chat-continuity) asks the
+agent to look up explicitly resumed projects and check for durable changes.
+A small *✓ LocalCore · Film* footer indicates verified saves in a reply.
+Reads and duplicate notes stay quiet.
 
 For example, an editor can record a decision in Codex and revisit it in
 Claude Code. A separate, optional [LocalCut](https://github.com/yuboooo/localcut)
