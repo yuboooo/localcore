@@ -41,7 +41,13 @@ class Editing(test_loop.Fixture):
         hint=result["hookSpecificOutput"]["additionalContext"]
         self.assertIn("localcore style",hint)
         self.assertIn('"review_pending": true',hint)
-        self.assertLess(hint.index("cut-away"),hint.index("sample0"))
+        self.assertNotIn("cut-away",hint)
+        self.assertNotIn("sample0",hint)
+        self.assertEqual(len(json.loads(self.runcli("localcore","context","a"))["editing"]["guidance"]),8)
+        self.assertNotIn(sid,self.runcli("localcore","history","a"))
+        # Legacy reminders are still reviewable without inspecting new prompts.
+        inbox=self.home/".local/share/localcore/projects/a/.editorial-inbox.json"
+        inbox.write_text(json.dumps({sid:dict(topics=["dialogue"])}))
         queue=self.runcli("localcore","history","a")
         self.assertIn("dialogue",queue)
         self.assertNotIn("very-private",queue+hint)

@@ -3,9 +3,9 @@
 [![CI](https://github.com/yuboooo/localcore/actions/workflows/ci.yml/badge.svg)](https://github.com/yuboooo/localcore/actions/workflows/ci.yml)
 [![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 
-**Carry project decisions between Codex and Claude Code in plain Markdown.**
+**Share indexed Markdown memory across Codex and Claude Code.**
 Register a directory once. When you start a session there, LocalCore gives
-the agent a short project brief. Switch clients and the same notes follow.
+the agent a project index and a short progress hint when available. Switch clients and the same notes follow.
 Unregistered directories get no context.
 
 For example, an editor can record a decision in Codex and revisit it in
@@ -62,10 +62,16 @@ In a different working directory explicitly ask the agent to use `localcore cont
 Use `localcore list` to see paths. This version pins project IDs to paths.
 To move a project, close active sessions and update its absolute path in the private registry.json.
 
-When trusted and enabled, both hooks supply bounded excerpts of active project notes as data.
-They also snapshot eligible native documents and do not store prompts. The agent uses the skill to write source-attributed notes during work.
+Both hooks supply paths to generated Markdown indexes and, when available, one
+complete short progress entry and current cut, shot and review status. They do
+not classify prompts or select matching notes. Agents choose what to search and
+read, including relevant decisions in other projects when in scope.
+Use `localcore context film --map` for just the entry points. Explicit
+`localcore context film` returns full standard notes and all applicable style
+rows. Read additional topic pages through the index.
+Hooks also snapshot eligible native documents and do not store prompts. The agent uses the skill to write source-attributed notes during work.
 Writing decisions depends on agent behavior and permissions. A hook alone cannot infer intent.
-Use the CLI for explicit writes. Pending notes remain private to manual review.
+Use the CLI or edit ordinary Markdown directly, then run `localcore backup`. Pending notes remain private to manual review.
 Review relevant lines directly in your Markdown editor to revise or remove them.
 
 ```sh

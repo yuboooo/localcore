@@ -1,11 +1,18 @@
 ---
 name: localcore-migrate
-description: Bootstrap missing history in enrolled projects when requested by the LocalCore hook. Discuss and selectively migrate context from user-selected chats, project notes or creative reviews into portable Markdown, or prepare a handoff for another agent. Use for deliberate migration and handoff requests, not routine editing, unrelated migrations or automatic profiling.
+description: Use for scoped history review in registered LocalCore projects, selected memory imports, and handoff between agents or machines. Check indexed Markdown for prior decisions. Avoid unrelated chats and automatic profiling.
 ---
 
 # LocalCore migration
 
 Use ~/.local/bin/localcore as LC. Work in the user's language. Let the user decide what the next conversation should know.
+
+## Finding evidence
+
+Start with LC context ID --map. Follow the relevant project index and selected
+shared pages. Read the full decision and boundary before merging. Inspect
+indexed notes/ pages separately: handoff and export cover standard categories.
+Generated indexes rebuild on backup. Keep manual maps and private notes intact.
 
 ## Automatic mode for enrolled projects
 
@@ -73,7 +80,7 @@ and persisting its useful decisions, run LC history ID --covered THREAD_UUID.
 A changed session becomes eligible again. Never mark an inaccessible session covered.
 Avoid repeated retries when the client lacks a history connector.
 
-For editing threads, prioritize the editorial pointers in LC history ID.
+For editing threads, prioritize any legacy editorial pointers in LC history ID.
 These contain topics only. Read the user's original comparisons and corrections.
 Use the localcore skill's style command to preserve intent, an edit to try,
 the limits and the evidence. Skip unconfirmed inferences and unrelated details.

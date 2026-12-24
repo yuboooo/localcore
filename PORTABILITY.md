@@ -9,12 +9,29 @@ for unchanged content.
 
 SessionStart and UserPromptSubmit hooks check for changes to supported files, even
 when no project matches. Only registered directories receive context. SessionStart
-also inventories available session files and suggests up to three outstanding Codex
-session IDs for a matching project. The CLI reads only the first metadata line to
+also inventories available session files. Run `localcore history ID` to see up
+to three outstanding Codex session IDs for a matching project. The CLI reads only the first metadata line to
 identify a session, never imports prompts, and records no raw conversation. The
 native agent can read relevant conversations with its own authorized tools, summarize
 them and advance the queue. History access, model judgment and sandbox write access
 vary by client. The skill cannot force a model to make a durable note.
+
+## Navigate and edit
+
+The workspace, personal, domain and project directories have generated INDEX.md
+maps. Existing manual maps are preserved: LocalCore uses INDEX.localcore.md as
+a fallback, or points to the directory if both names belong to you. The global
+map lists registered names, without the contents of their notes. Hooks include
+only the last brief bullet if it fits intact in 240 characters. Keep each update
+on one line. Use the map to read longer updates and follow source references.
+
+Edit existing standard pages or add notes/<topic>.md directly inside a project,
+personal or domain folder. Use 1–100 letters, numbers, underscores or hyphens
+for the topic, excluding pending and index. Pages are included in the private
+backup and bundle; project adoption adds missing pages. Standard text handoff,
+export and dashboard summaries do not inline custom pages. Review them separately.
+Maps regenerate on snapshots (including hooks and backup) and are not archived.
+Run `localcore backup` before switching clients if edits happened outside the CLI.
 
 ## What is saved
 
@@ -103,8 +120,7 @@ Use --level trial for an interpretation or an untested preference. Only use
 projects. An explicit intention is not an approval of the proposed edit.
 Project export includes only project direction. Handoff includes shared direction.
 
-On relevant prompts, a topic match can prompt the editor to record a tradeoff.
-For UUID-shaped session IDs the hook also keeps a private project pointer with
-topic names and date. No prompt text is stored. History review still depends
-on the client exposing the original conversation. An inbox pointer does not
-prove a preference. LocalCore never approves or changes a LocalCut timeline.
+Hooks do not parse prompt text or save new topic reminders. Previously saved
+pointers remain available via history. Review depends on the client exposing
+the original conversation. A pointer cannot establish a preference. LocalCore
+never approves or changes a LocalCut timeline.
