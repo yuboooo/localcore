@@ -235,7 +235,17 @@ def edit_state(name):
         state=load(edit/"work/app/context.json")
         shot=state.get("shot") or {}
         if state.get("cut"):
+            snapshot = cut_status(name).get("localcut")
+            count = snapshot.get("shots_at_sync") if isinstance(snapshot,dict) and not snapshot["refresh_cut"] else None
+            def valid(number):
+                return type(number) is int and number > 0 and (type(count) is not int or number <= count)
+            if not valid(shot.get("number")):
+                shot = {}
+            selected = state.get("selected_shot")
             return dict(cut=state["cut"],shot=shot.get("number"),label=str(shot.get("label",""))[:70],
+                        selected_shot=selected if valid(selected) else None,
+                        playhead=state.get("playhead"), updated=state.get("updated"),
+                        refresh_cut=bool(snapshot) and count is None,
                         source=shot.get("source"),source_in=shot.get("in"),source_out=shot.get("out"),
                         review_pending=state.get("review_pending"))
     except (OSError,ValueError,AttributeError):
@@ -247,7 +257,18 @@ def print_edit(name):
     state=edit_state(name)
     print("# "+name+" · 剪辑方向")
     if state:
-        print("\n"+str(state["cut"])+" · #"+str(state["shot"])+" · "+line(state["label"]))
+        parts = [str(state["cut"])]
+        if isinstance(state["playhead"], (int,float)):
+            parts.append(f"播放位置 {state['playhead']:.2f}s")
+        if state["shot"]:
+            parts.append("播放头 #"+str(state["shot"])+" "+line(state["label"]))
+        if state["selected_shot"]:
+            parts.append("选中 #"+str(state["selected_shot"]))
+        if not state["shot"]:
+            parts.append("播放头镜头未定位")
+        print("\n"+" · ".join(parts))
+        if state["refresh_cut"]:
+            print("剪辑快照需要更新。请运行 localcore sync "+name+" 并核对当前剪辑。")
         if state.get("review_pending"):
             print("待审修改尚未确认。")
     _, root = project(name)

@@ -96,6 +96,11 @@ preferences read live from `~/.local/bin/localcut taste active`. LocalCut owns
 approval, correction and deletion. No preference text is written to snapshots,
 notes or exports by this lookup. Without the CLI, local guidance still works.
 
+`localcore edit ID` distinguishes the saved playhead from the selected shot.
+When they disagree, check the source range and the user's reference before editing.
+Refresh a stale snapshot with `localcore sync ID`. A missing playhead shot remains
+unknown. Sync cannot update the app's saved playhead or confirm a preference.
+
 ## Boundaries
 
 - Private workspace under ~/.local/share/localcore/projects/ID. Keep it outside this repo.

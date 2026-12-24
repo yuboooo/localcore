@@ -27,6 +27,28 @@ class Editing(test_loop.Fixture):
         self.assertNotIn("updated",other)
         self.assertIn("shared",other)
 
+    def test_playhead_and_selection_are_independent(self):
+        state=self.home/"a/edit/work/app/context.json"
+        state.parent.mkdir(parents=True)
+        state.write_text('{"cut":"v1","selected_shot":3,"playhead":2.5}')
+        report=self.runcli("localcore","edit","a")
+        self.assertIn("选中 #3",report)
+        self.assertIn("2.50s",report)
+        self.assertNotIn("#None",report)
+        state.write_text('{"cut":"v1","shot":{"number":2},"selected_shot":3}')
+        report=self.runcli("localcore","edit","a")
+        self.assertIn("播放头 #2",report)
+        self.assertIn("选中 #3",report)
+        snap=self.home/".local/share/localcore/projects/a/localcut.md"
+        snap.write_text('invalid')
+        self.assertIn("localcore sync a",self.runcli("localcore","edit","a"))
+        import hashlib
+        (self.home/"a/edit/cuts").mkdir()
+        (self.home/"a/edit/cuts/v1.yaml").write_text("test")
+        data=dict(cut="v1",shots=2,cut_sha256=hashlib.sha256(b"test").hexdigest())
+        snap.write_text("```json\n"+json.dumps(data)+"\n```")
+        self.assertNotIn("选中 #3",self.runcli("localcore","edit","a"))
+
     def test_live_signal_without_raw_prompt(self):
         for k in range(7):
             self.style("image--"+str(k),"sample"+str(k))
