@@ -62,3 +62,17 @@ python3 install.py --uninstall
 This removes managed files and hook entries while keeping the private workspace.
 If the installer reports edited files, review and back up your changes before
 reconciling them. Never commit the backup.
+
+## Optional Codex chat continuity
+
+Run `python3 install.py --codex-chat` to add the guidance in chat.md to
+`$CODEX_HOME/AGENTS.md` (default `~/.codex/AGENTS.md`). This applies across
+Codex chats. Start a new chat after installing. Plain updates keep this choice.
+Use `python3 install.py --no-codex-chat` to remove the block. Uninstall also
+removes it. Keep custom instructions outside the marked block. The installer
+stops if the managed text has changed.
+
+An explicit project resumption can prompt the agent to look up that project
+outside its folder. Hooks still emit nothing for unregistered directories.
+No prompts are stored by this feature. The agent decides what to save and
+renders the receipt in Markdown. Client permissions still apply.

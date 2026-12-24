@@ -27,3 +27,41 @@ class ClientTests(test_loop.Fixture):
         path.write_text("user change")
         self.runcli("install.py",fail=True)
         self.assertEqual(path.read_text(),"user change")
+
+    def test_chat_lifecycle(self):
+        path = self.cfg.parent / "AGENTS.md"
+        self.assertFalse(path.exists())
+        original = b"User rules\r\nKeep this"
+        path.write_bytes(original)
+        self.runcli("install.py","--codex-chat")
+        self.runcli("install.py")
+        self.assertEqual(path.read_text().count("<!-- LocalCore chat -->"), 1)
+        self.assertIn("context ID --map",path.read_text())
+        self.assertIn("✓ LocalCore",path.read_text())
+        self.runcli("install.py","--no-codex-chat")
+        self.assertEqual(path.read_bytes(),original)
+        self.runcli("install.py","--codex-chat")
+        self.runcli("install.py","--uninstall")
+        self.assertEqual(path.read_bytes(),original)
+
+    def test_chat_safe_removal(self):
+        path = self.cfg.parent / "AGENTS.md"
+        self.runcli("install.py","--codex-chat")
+        self.runcli("install.py","--uninstall")
+        self.assertFalse(path.exists())
+        self.runcli("install.py","--codex-chat")
+        edited = path.read_text().replace("Reads stay quiet.", "My own rule.")
+        path.write_text(edited)
+        self.runcli("install.py",fail=True)
+        self.assertEqual(path.read_text(),edited)
+
+    def test_receipt_signal(self):
+        (self.home/"film").mkdir()
+        self.runcli("localcore","register","film",str(self.home/"film"))
+        def save(text, *args):
+            return self.runcli("localcore","note","film","decision",text,
+                               "--source","discussion",*args).strip()
+        self.assertTrue(save("one").endswith("decision.md"))
+        self.assertEqual(save("one"),"unchanged")
+        save("two")
+        self.assertTrue(save("two","--replace","one").endswith("decision.md"))
