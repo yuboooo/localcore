@@ -122,14 +122,45 @@ def cut_digest(edit, cut):
     return hashlib.sha256((edit / "cuts" / (cut + ".yaml")).read_bytes()).hexdigest()
 
 
-def sync(name):
-    folder, root = project(name)
+def localcut_target(name):
+    _, root = project(name)
     edit = root if (root / "project.toml").is_file() else root / "edit"
     if not (edit / "project.toml").is_file():
         raise ValueError("LocalCut project unavailable")
     exe = HOME / ".local/bin/localcut"
     if not exe.is_file():
         raise ValueError("Expected ~/.local/bin/localcut")
+    return exe, edit
+
+
+def active_preferences(name):
+    """Live only. Never persist preference text in notes, archives or handoffs."""
+    exe, edit = localcut_target(name)
+    raw = subprocess.check_output([str(exe), "taste", "active", "--edit-dir", str(edit)],
+                                  stderr=subprocess.DEVNULL, timeout=5, text=True)
+    result = json.loads(raw)
+    if not isinstance(result, dict) or not isinstance(result.get("items"), list):
+        raise ValueError("Invalid LocalCut response")
+    rows = []
+    seen = set()
+    for item in result["items"]:
+        if not isinstance(item, dict) or item.get("status", "confirmed") != "confirmed":
+            continue
+        if item.get("scope") not in ("project", "global"):
+            continue
+        values = tuple(item.get(key) for key in ("text", "context"))
+        if not all(isinstance(v, str) and v.strip() and not SECRET.search(v) for v in values):
+            continue
+        key = tuple(line(v).casefold() for v in values)
+        if key not in seen:
+            rows.append(dict(scope=item["scope"], text=values[0], context=values[1]))
+            seen.add(key)
+    return rows
+
+
+def sync(name):
+    folder, _ = project(name)
+    exe, edit = localcut_target(name)
     raw = subprocess.check_output([str(exe), "status", "--brief", "--edit-dir", str(edit)],
                                   timeout=15, text=True)
     state = json.loads(raw[raw.index("{"):])
@@ -219,6 +250,14 @@ def print_edit(name):
         print("\n"+str(state["cut"])+" · #"+str(state["shot"])+" · "+line(state["label"]))
         if state.get("review_pending"):
             print("待审修改尚未确认。")
+    _, root = project(name)
+    if any((d / "project.toml").is_file() for d in (root, root/"edit")):
+        print("\n## LocalCut · 已确认偏好（实时，只读）")
+        try:
+            rows = active_preferences(name)
+            print(json.dumps(rows, ensure_ascii=False))
+        except (OSError, ValueError, subprocess.SubprocessError):
+            print("暂时无法读取，请在 LocalCut 中核对。")
     for row in editorial(name):
         print("\n## "+row["title"]+" · "+row["scope"]+" / "+row["level"])
         for key in ("intent","try","limit","source"):
@@ -772,7 +811,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="cmd", required=True)
     for command in ("register","context","note","sync","export","hook","list","view","checkpoint","domain","status","init","backup","versions","restore","bundle","handoff","adopt","verify","history","pin-skill","style","edit"):
-        p = subs.add_parser(command)
+        p = subs.add_parser(command, description="Read local editorial guidance and live confirmed LocalCut preferences." if command == "edit" else None)
         if command in ("register","note","sync","export","checkpoint","domain","handoff","adopt","history","style","edit"):
             p.add_argument("project")
         if command in ("bundle","restore"):

@@ -87,6 +87,15 @@ discuss a cross-project change before making it a standing preference. No automa
 Export prints all active note categories to stdout. Review before sending to a phone or another tool.
 Returning notes via localcore-migrate is a manual handoff. No phone or cloud syncing.
 
+## LocalCut connection
+
+Register the specific footage folder or its edit directory. LocalCut builds with
+index discovery can include the matching project ID and map command in their
+agent brief. Run `localcore edit ID` for local guidance alongside confirmed
+preferences read live from `~/.local/bin/localcut taste active`. LocalCut owns
+approval, correction and deletion. No preference text is written to snapshots,
+notes or exports by this lookup. Without the CLI, local guidance still works.
+
 ## Boundaries
 
 - Private workspace under ~/.local/share/localcore/projects/ID. Keep it outside this repo.

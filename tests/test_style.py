@@ -52,3 +52,29 @@ class Editing(test_loop.Fixture):
         self.assertIn("dialogue",queue)
         self.assertNotIn("very-private",queue+hint)
         self.assertNotIn(sid,self.runcli("localcore","history","a","--covered",sid))
+
+    def test_live_preferences_are_not_cached(self):
+        edit = self.home / "a/edit"
+        edit.mkdir()
+        (edit/"project.toml").touch()
+        exe = self.home/".local/bin/localcut"
+        exe.write_text("""#!/bin/sh
+[ "$1" = taste ] && [ "$2" = active ] && [ "$3" = --edit-dir ] && [ "$4" = "$HOME/a/edit" ] || exit 1
+cat "$HOME/answer"
+""")
+        exe.chmod(0o700)
+        answer = self.home/"answer"
+        item = dict(scope="project",text="Keep long pauses",context="Interviews",reason="hidden")
+        answer.write_text(json.dumps(dict(items=[item,item,dict(item,status="pending",text="draft"),
+                                                 dict(item,scope="global",text="Other films")])))
+        out = self.runcli("localcore","edit","a")
+        self.assertEqual(out.count(item["text"]),1)
+        self.assertIn("Other films",out)
+        self.assertNotIn("hidden",out)
+        self.assertNotIn("draft",out)
+        self.assertNotIn(item["text"],self.runcli("localcore","handoff","a","--to","codex"))
+        answer.write_text('{"items":[]}')
+        self.assertNotIn(item["text"],self.runcli("localcore","edit","a"))
+        self.style("titles","still readable")
+        answer.write_text("broken")
+        self.assertIn("still readable",self.runcli("localcore","edit","a"))
