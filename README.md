@@ -23,7 +23,11 @@ account or model API is required by LocalCore.
 
 [First use, transfer and restore](PORTABILITY.md) documents scope and exclusions.
 Run `localcore status` for a receipt and `localcore view` for an offline HTML
-snapshot. Registered projects share only selected personal and domain context.
+snapshot. Browse scopes and projects in the sidebar, filter the list with
+Command-K or Ctrl-K and move between records with the arrow keys. The info
+button opens project details. Select the snapshot date for backup counts.
+Light and dark appearances follow the system. Re-run the command to refresh.
+Registered projects share only selected personal and domain context.
 Local versions and portable archives are private, unencrypted files.
 
 ## Quick start
