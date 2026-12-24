@@ -1,0 +1,19 @@
+name: Bug report
+description: Report a reproducible issue using a synthetic workspace
+body:
+  - type: markdown
+    attributes:
+      value: Do not paste real notes, hook payloads, transcripts or machine paths. For vulnerabilities see SECURITY.md.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use fictional data and include the client, OS, Python version and LocalCore revision.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual results
+    validations:
+      required: true

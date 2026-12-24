@@ -1,25 +1,51 @@
 # LocalCore
 
-A local Markdown workspace for Codex and Claude Code, with a read-only LocalCut adapter.
-No daemon, model provider, database, or app required. Python 3.9+ on macOS or Linux.
+[![CI](https://github.com/yuboooo/localcore/actions/workflows/ci.yml/badge.svg)](https://github.com/yuboooo/localcore/actions/workflows/ci.yml)
+[![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 
-## Install
+**Carry project decisions between Codex and Claude Code in plain Markdown.**
+Register a directory once. When you start a session there, LocalCore gives
+the agent a short project brief. Switch clients and the same notes follow.
+Unregistered directories get no context.
 
-Read the installer and hook command before installing. Run from this repository.
+For example, an editor can record a decision in Codex and revisit it in
+Claude Code. A separate, optional [LocalCut](https://github.com/yuboooo/localcut)
+adapter reads the current cut and review summary without changing the timeline.
+
+Runs on macOS and Linux with Python 3.9+ and the standard library. No daemon,
+account or model API is required by LocalCore.
+
+## Quick start
+
+Review [the installation instructions](INSTALL.md) and [privacy notes](SECURITY.md)
+before enabling hooks. Use a disposable example directory for the first run.
 
 ```sh
+git clone https://github.com/yuboooo/localcore.git
+cd localcore
 python3 install.py
-~/.local/bin/localcore register film "/absolute/path/to/film"
-~/.local/bin/localcore sync film
-~/.local/bin/localcore context film
+export PATH="$HOME/.local/bin:$PATH"
+demo="$(mktemp -d)"
+localcore register demo "$demo"
+localcore note demo decision "Keep the opening quiet" --source "Editing review"
+cd "$demo"
+localcore context
 ```
 
-The installer copies the CLI and two skills, then merges SessionStart and UserPromptSubmit hooks into
-the Codex hooks.json and Claude settings.json (respects CODEX_HOME and CLAUDE_CONFIG_DIR).
-Existing unrelated entries are preserved. Restart clients. In Codex use /hooks to review the
-LocalCore command. No trust settings are changed. Client policy and sandbox permissions still apply.
-Rerun the installer after updating this repo. It refuses to overwrite edited managed files.
-Use the same environment to uninstall with `python3 install.py --uninstall`. Notes and registry remain.
+Look for the project ID `demo` and the decision in the JSON response.
+Start a new trusted client session in the same directory and ask which
+opening the project calls for. The CLI reads notes deterministically.
+Automatic note taking depends on the agent following its skill.
+
+## How it works
+
+| Component | Responsibility |
+| --- | --- |
+| CLI | Directory registration, Markdown updates, context and export |
+| Hooks | Scoped context at session start and prompt submission |
+| [LocalCore skill](skills/localcore/SKILL.md) | Guidance for project decisions and reviews |
+| [Migration skill](skills/localcore-migrate/SKILL.md) | User-directed selection and import of previous work |
+| Optional LocalCut adapter | Read-only snapshots and detection of changed cuts |
 
 ## Daily use
 
@@ -64,5 +90,9 @@ Returning notes via localcore-migrate is a manual handoff. No phone or cloud syn
 
 ```sh
 python3 -c 'import json,os; print(json.dumps(dict(cwd=os.getcwd(),hook_event_name="SessionStart")))' | ~/.local/bin/localcore hook
-python3 -m unittest discover -s tests -v
 ```
+
+## Development
+
+See [Contributing](CONTRIBUTING.md) for the isolated test suite and [AGENTS.md](AGENTS.md)
+for repository conventions. LocalCore is licensed under [GPLv3](LICENSE).
