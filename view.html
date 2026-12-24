@@ -268,7 +268,9 @@ function showInfo(p){
  if(p.active?.cut){
   const a=p.active
   fact('当前剪辑',a.cut+(a.review_pending?' · 待审核':''))
-  if(a.shot!=null) add(details,'p','#'+a.shot+'  '+(a.label||''))
+  if(typeof a.playhead==='number')fact('播放位置',a.playhead.toFixed(2)+' 秒')
+  fact('播放头镜头',a.shot!=null?'#'+a.shot+'  '+(a.label||''):'未定位')
+  if(a.selected_shot!=null)fact('选中镜头','#'+a.selected_shot)
  }
  if(p.reminders)fact('待复核的剪辑反馈',p.reminders+' 个会话')
  if(p.scope==='project'){
