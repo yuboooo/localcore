@@ -16,3 +16,7 @@ __pycache__/
 /install.json
 *.sqlite*
 *.py[cod]
+/archive/
+/imports/
+/overview.html
+*.zip

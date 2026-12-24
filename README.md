@@ -15,6 +15,13 @@ adapter reads the current cut and review summary without changing the timeline.
 Runs on macOS and Linux with Python 3.9+ and the standard library. No daemon,
 account or model API is required by LocalCore.
 
+## Continuity and backup
+
+[First use, transfer and restore](PORTABILITY.md) documents scope and exclusions.
+Run `localcore status` for a receipt and `localcore view` for an offline HTML
+snapshot. Registered projects share only selected personal and domain context.
+Local versions and portable archives are private, unencrypted files.
+
 ## Quick start
 
 Review [the installation instructions](INSTALL.md) and [privacy notes](SECURITY.md)
@@ -56,7 +63,7 @@ Use `localcore list` to see paths. This version pins project IDs to paths.
 To move a project, close active sessions and update its absolute path in the private registry.json.
 
 When trusted and enabled, both hooks supply bounded excerpts of active project notes as data.
-They do not store prompts. The agent uses the skill to write source-attributed notes during work.
+They also snapshot eligible native documents and do not store prompts. The agent uses the skill to write source-attributed notes during work.
 Writing decisions depends on agent behavior and permissions. A hook alone cannot infer intent.
 Use the CLI for explicit writes. Pending notes remain private to manual review.
 Review relevant lines directly in your Markdown editor to revise or remove them.
